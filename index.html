@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็คชื่อเข้าเรียนด้วยตัวเอง (Student Self Check-In)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --primary-red: #dc2626;
+            --light-red: #fee2e2;
+            --dark-gray: #1f2937;
+            --light-gray: #f3f4f6;
+            --white: #ffffff;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--dark-gray);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border-top: 8px solid var(--primary-red);
+            border-bottom: 8px solid var(--primary-blue);
+            margin-bottom: 25px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-blue), #0f172a);
+            color: var(--white);
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        form {
+            padding: 25px 20px;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid var(--light-gray);
+            padding-bottom: 5px;
+        }
+
+        .section-title.red-title {
+            color: var(--primary-red);
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-red), #b91c1c);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(220, 38, 38, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Logs Area */
+        .logs-container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .logs-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark-gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card {
+            background: var(--white);
+            border-left: 5px solid var(--success);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            margin-bottom: 15px;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed var(--light-gray);
+            padding-bottom: 8px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .card-time {
+            font-size: 0.85rem;
+            color: #64748b;
+            background: var(--light-gray);
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .card-item span {
+            color: #64748b;
+            font-size: 0.8rem;
+            display: block;
+        }
+
+        .card-item p {
+            font-weight: 500;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            animation: rotate 2s linear infinite;
+            width: 20px;
+            height: 20px;
+            display: none;
+        }
+        .spinner .path {
+            stroke: #ffffff;
+            stroke-linecap: round;
+            animation: dash 1.5s ease-in-out infinite;
+        }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+        @keyframes dash {
+            0% { stroke-dasharray: 1, 150; stroke-dashoffset: 0; }
+            50% { stroke-dasharray: 90, 150; stroke-dashoffset: -35; }
+            100% { stroke-dasharray: 90, 150; stroke-dashoffset: -124; }
+        }
+
+        /* Responsive Breakpoint */
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-user-check"></i> ระบบเช็คชื่อเข้าเรียนด้วยตัวเอง</h1>
+            <p>กรอกข้อมูลให้ครบถ้วนเพื่อบันทึกเวลาเข้าเรียน</p>
+        </div>
+
+        <form id="checkInForm">
+            <div class="section-title">
+                <i class="fa-solid fa-book"></i> ข้อมูลรายวิชา
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="subject">ชื่อวิชา <span style="color:red">*</span></label>
+                    <input type="text" id="subject" required placeholder="เช่น เทคโนโลยีเว็บแอป">
+                </div>
+                <div class="form-group">
+                    <label for="teacher">ชื่ออาจารย์ผู้สอน <span style="color:red">*</span></label>
+                    <input type="text" id="teacher" required placeholder="เช่น อ.สมชาย ใจดี">
+                </div>
+            </div>
+
+            <div class="section-title red-title">
+                <i class="fa-solid fa-graduation-cap"></i> ข้อมูลนักศึกษา
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="studentId">รหัสนักศึกษา <span style="color:red">*</span></label>
+                    <input type="text" id="studentId" required placeholder="เช่น 653020111-1">
+                </div>
+                <div class="form-group">
+                    <label for="nickname">ชื่อเล่น <span style="color:red">*</span></label>
+                    <input type="text" id="nickname" required placeholder="เช่น ต้น">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fullName">ชื่อ-นามสกุล <span style="color:red">*</span></label>
+                    <input type="text" id="fullName" required placeholder="เช่น นายสมศักดิ์ รักเรียน">
+                </div>
+                <div class="form-group">
+                    <label for="classroom">ห้อง / ชั้น / เลขที่ <span style="color:red">*</span></label>
+                    <input type="text" id="classroom" required placeholder="เช่น ม.6/1 เลขที่ 5 หรือ เซค 1">
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn">
+                <svg class="spinner" id="btnSpinner" viewBox="0 0 50 50"><circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle></svg>
+                <span id="btnText"><i class="fa-solid fa-paper-plane"></i> กดเช็คชื่อเข้าเรียน</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="logs-container">
+        <div class="logs-title">
+            <i class="fa-solid fa-history" style="color: var(--primary-blue);"></i> ประวัติการเช็คชื่อในเซสชันนี้
+        </div>
+        <div id="logsWrapper">
+            <p style="text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 20px;" id="noLogText">ยังไม่มีประวัติการเช็คชื่อในขณะนี้</p>
+        </div>
+    </div>
+
+    <script>
+        // วาง URL ของ Google Apps Script ที่ได้จากการ Deploy ที่นี่
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxhBTXLn5tKd8IrGmzgx3_skRyQdHxlRJa8FayYbEPhQ7tp7yaBqFTA_ecT5JNAz4_/exec";
+
+        document.getElementById('checkInForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // เปลี่ยนสถานะปุ่มเป็นกำลังโหลด
+            const submitBtn = document.getElementById('submitBtn');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const btnText = document.getElementById('btnText');
+            
+            submitBtn.disabled = true;
+            btnSpinner.style.display = 'block';
+            btnText.innerText = 'กำลังบันทึกข้อมูล...';
+
+            // ดึงค่าจากฟอร์ม
+            const subject = document.getElementById('subject').value;
+            const teacher = document.getElementById('teacher').value;
+            const studentId = document.getElementById('studentId').value;
+            const fullName = document.getElementById('fullName').value;
+            const nickname = document.getElementById('nickname').value;
+            const classroom = document.getElementById('classroom').value;
+
+            // บันทึกวันเวลาอัตโนมัติ (Timestamp)
+            const now = new Date();
+            const timestampStr = now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH');
+
+            // จัดเตรียมข้อมูลส่งไปยัง Apps Script
+            const payload = {
+                subject: subject,
+                teacher: teacher,
+                studentId: studentId,
+                fullName: fullName,
+                nickname: nickname,
+                classroom: classroom,
+                timestamp: timestampStr
+            };
+
+            // ส่งข้อมูลด้วย Fetch APIไปยัง Google Apps Script
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // จำเป็นต้องใช้ no-cors สำหรับเว็บแอปกูเกิลสคริปต์แบบเรียบง่าย
+                cache: 'no-cache',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                // เนื่องจากโหมด no-cors จะอ่าน response ตรงๆ ไม่ได้ 
+                // แต่ถ้าระบบรันมาถึงตรงนี้แปลว่าส่งข้อมูลสำเร็จแล้ว
+                
+                // ซ่อนข้อความเริ่มต้นถ้าเป็นการ์ดแรก
+                const noLogText = document.getElementById('noLogText');
+                if(noLogText) noLogText.style.display = 'none';
+
+                // สร้างการ์ดแสดงผลในหน้าเว็บย่อ (Logs Summary)
+                const logsWrapper = document.getElementById('logsWrapper');
+                const cardHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title"><i class="fa-solid fa-circle-check" style="color:var(--success);"></i> เช็คชื่อสำเร็จ</div>
+                            <div class="card-time">${timestampStr}</div>
+                        </div>
+                        <div class="card-grid">
+                            <div class="card-item"><span>วิชา</span><p>${subject}</p></div>
+                            <div class="card-item"><span>อาจารย์ผู้สอน</span><p>${teacher}</p></div>
+                            <div class="card-item"><span>รหัสนักศึกษา</span><p>${studentId}</p></div>
+                            <div class="card-item"><span>ชื่อเล่น</span><p>${nickname}</p></div>
+                            <div class="full-width card-item"><span>ชื่อ-นามสกุล</span><p>${fullName}</p></div>
+                            <div class="full-width card-item"><span>ห้อง / ชั้น / เลขที่</span><p>${classroom}</p></div>
+                        </div>
+                    </div>
+                `;
+                
+                // เพิ่มการ์ดใหม่ไว้ด้านบนสุดของประวัติ
+                logsWrapper.insertAdjacentHTML('afterbegin', cardHTML);
+                
+                // แจ้งเตือนผู้ใช้
+                alert('เช็คชื่อเข้าเรียนสำเร็จและบันทึกลงระบบแล้วครับ!');
+                
+                // ล้างค่าเฉพาะฟิลด์นักศึกษา (เก็บวิชาไว้เผื่อเช็คชื่อคนต่อไปในเครื่องเดิม)
+                document.getElementById('studentId').value = '';
+                document.getElementById('fullName').value = '';
+                document.getElementById('nickname').value = '';
+                document.getElementById('classroom').value = '';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อระบบ กรุณาลองใหม่อีกครั้ง');
+            })
+            .finally(() => {
+                // คืนค่าสถานะปุ่ม
+                submitBtn.disabled = false;
+                btnSpinner.style.display = 'none';
+                btnText.innerHTML = '<i class="fa-solid fa-paper-plane"></i> กดเช็คชื่อเข้าเรียน';
+            });
+        });
+    </script>
+</body>
+</html>
